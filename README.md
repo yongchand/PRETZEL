@@ -19,7 +19,7 @@ This repository does two things and stops:
 It does not run predictions and does not draw figures. Those are two notebooks you run by
 hand, and the predictions are your own GPU time.
 
-All data can be found at [10.5281/zenodo.22922833](10.5281/zenodo.22922833). After downloading and unzipping the tar file, the `pretzel_db` directory can be placed under `/mnt/datastore` to automatically run with the provided notebooks. Otherwise, please update `DATA_DIR` to the relevant path in `notebooks/pretzel_ground_truth.ipynb` and `notebooks/pretzel_predictions_analysis.ipynb`.
+All data can be found at [https://huggingface.co/datasets/yongchand/PRETZEL](https://huggingface.co/datasets/yongchand/PRETZEL). After downloading and unzipping the tar file, the `pretzel_db` directory can be placed under `/mnt/datastore` to automatically run with the provided notebooks. Otherwise, please update `DATA_DIR` to the relevant path in `notebooks/pretzel_ground_truth.ipynb` and `notebooks/pretzel_predictions_analysis.ipynb`.
 
 ---
 ## Quick start
