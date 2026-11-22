@@ -1,0 +1,88 @@
+{
+  "_comment": [
+    "The cyclization vocabulary, as data rather than as code, so the class names and the",
+    "subtype-to-bucket mapping can be read and changed without touching a function.",
+    "modules/pretzel_shared/cyclization.py reads this file and nothing else.",
+    "",
+    "`buckets` maps a bond subtype from the manifest to the bucket it votes for. A subtype",
+    "absent from this map votes for nothing, and that is the point: `macrocycle backbone`,",
+    "`chain amide`, `backbone`, `n-terminal cap` and `c-terminal cap` are deliberately",
+    "listed as null. An amide that caps a terminus does not cyclise anything, and before",
+    "the typing split in characterize_peptides.py all of these were one subtype called",
+    "`amide`, which is why the collapse could not be computed at all.",
+    "",
+    "`macrocycle amide` DOES vote, for `stapled`, and that is the second half of the same",
+    "split. It now names only a lactam bridge across the chain -- an amide on the ring",
+    "between two NON-adjacent positions -- which is stapling chemistry. The ordinary",
+    "peptide bond that merely happens to lie on the macrocycle, declared because one end",
+    "is a component the CCD types non-polymer, is `macrocycle backbone` and votes for",
+    "nothing. Before the split both were `macrocycle amide` and both voted for nothing,",
+    "so a real bridge would have been dropped in silence."
+  ],
+
+  "classes": {
+    "stapled": "cyclised through a side-chain-to-side-chain bridge or a linker",
+    "purely disulfide": "cyclised only through one or more disulfides",
+    "head-to-tail (backbone amide)": "cyclised by a backbone amide joining the first residue to the last"
+  },
+
+  "buckets": {
+    "side-chain": "stapled",
+    "linker": "stapled",
+    "head-to-tail": "head-to-tail (backbone amide)",
+    "disulfide": "purely disulfide",
+    "head-to-tail disulfide": "purely disulfide",
+
+    "macrocycle amide": "stapled",
+    "macrocycle backbone": null,
+    "chain amide": null,
+    "backbone": null,
+    "n-terminal cap": null,
+    "c-terminal cap": null
+  },
+
+  "_comment_methods": [
+    "`methods` maps a bond subtype to the cyclization METHOD it is, in the vocabulary the",
+    "curated entry list's `cyclization_method` column uses. `buckets` above answers a",
+    "different question -- which of the three collapsed classes the subtype votes for --",
+    "and it deliberately loses a distinction this map keeps: an inner disulfide and a",
+    "head-to-tail disulfide are both `purely disulfide` as a class, and they are not the",
+    "same method.",
+    "",
+    "This is what lets the manifest carry `cyclization_methods`: the complete list of",
+    "methods found in a chain, declared bonds and distance-perceived bonds alike, in the",
+    "same words the entry list uses, so the two can be compared directly. Before it, the",
+    "only per-chain answer written anywhere was the collapsed class, which is why an entry",
+    "whose deeper analysis found an extra method -- 8FVM, 8V30, 9XMM -- had nowhere to say",
+    "so.",
+    "",
+    "The order of the keys here is the order the methods are listed in, so a chain's list",
+    "reads stapled first and the disulfides last rather than alphabetically.",
+    "",
+    "Every non-null value must be a token `ANNOTATION_TOKENS` knows, and must agree with",
+    "`buckets` about which class it belongs to; `load_policy` checks both, so a typo in",
+    "any one of the three maps fails at load rather than silently mislabelling a chain."
+  ],
+
+  "methods": {
+    "side-chain": "stapled",
+    "linker": "stapled",
+    "macrocycle amide": "stapled",
+    "head-to-tail": "head to tail (backbone amide)",
+    "disulfide": "inner disulfide",
+    "head-to-tail disulfide": "head to tail (disulfide)",
+
+    "macrocycle backbone": null,
+    "chain amide": null,
+    "backbone": null,
+    "n-terminal cap": null,
+    "c-terminal cap": null
+  },
+
+  "precedence": ["stapled", "head-to-tail (backbone amide)", "purely disulfide"],
+
+  "unresolved": {
+    "no_cyclising_bond": "no bond in this chain closes a ring, so it is not intramolecularly cyclic",
+    "disulfide_and_head_to_tail": "both a disulfide and a head-to-tail backbone amide close rings; no policy has been agreed for this mixture, so it is flagged rather than guessed"
+  }
+}
